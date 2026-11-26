@@ -96,11 +96,14 @@ class Store:
             raise Rejected('request_replayed', 409)
 
     def activate(self, code, fingerprint, pem, installation, nonce):
+        return self.activate_digest(sha(code),fingerprint,pem,installation,nonce)
+
+    def activate_digest(self, code_digest, fingerprint, pem, installation, nonce):
         now = int(time.time())
         token = secrets.token_urlsafe(48)
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
-            row = db.execute('SELECT * FROM license_codes WHERE code_hash=?', (sha(code),)).fetchone()
+            row = db.execute('SELECT * FROM license_codes WHERE code_hash=?', (code_digest,)).fetchone()
             self.check_license(row, now)
             certificate = db.execute('SELECT * FROM bridge_certificates WHERE fingerprint=?', (fingerprint,)).fetchone()
             if certificate and certificate['revoked']:
