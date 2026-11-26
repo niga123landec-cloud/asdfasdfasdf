@@ -19,6 +19,8 @@ class Host:
         os.environ['DATA_DIR']=str(Path(directory).resolve())
         os.environ['ASSET_DIR']=str(Path(assets).resolve())
         self.store=Store(directory)
+        import native_login
+        native_login.initialize(self.store)
         self.assets=Path(assets)
         from native import HostState
         self.native=HostState(self.store,self.assets)
@@ -40,7 +42,7 @@ class Host:
                 return respond(200,dict(status='ok',protocol_version=1))
             if method=='GET' and path=='/bridge/v1/info':
                 key=self.native.signer.private_key.public_key()
-                return respond(200,dict(protocol_version=1,profile_limit=5,
+                return respond(200,dict(protocol_version=1,native_login_version=1,profile_limit=5,
                     signing_key_id=self.native.signer.key_id,
                     signing_public_key_pem=key.public_bytes(serialization.Encoding.PEM,serialization.PublicFormat.SubjectPublicKeyInfo).decode(),
                     certificate_registration='activation',proof_algorithm='ECDSA-P256-SHA256-DER'))
@@ -58,6 +60,15 @@ class Host:
                 except (ValueError,UnicodeError):raise Rejected('request_invalid',400)
                 values=protocol.check_activation(request)
                 return respond(200,self.store.activate(*values))
+            if path in ('/bridge/v1/native-login/challenge','/bridge/v1/native-login/validate') and method=='POST':
+                if length>32768:raise Rejected('request_too_large',413)
+                self.store.rate_limit_activation(environ.get('REMOTE_ADDR','unknown'))
+                try:request=json.loads(body)
+                except (ValueError,UnicodeError):raise Rejected('request_invalid',400)
+                if not isinstance(request,dict):raise Rejected('request_invalid',400)
+                import native_login
+                action=native_login.challenge if path.endswith('/challenge') else native_login.validate
+                return respond(200,action(self.store,request))
             authorization=environ.get('HTTP_AUTHORIZATION','')
             if not authorization.startswith('Bearer ') or not 32<=len(authorization[7:])<=256:
                 raise Rejected('bridge_authentication_required',401)
