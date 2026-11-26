@@ -1,0 +1,36 @@
+{
+  "created_utc": "2026-11-26T17:36:43.937015+00:00",
+  "tests": {
+    "runner": "python -m unittest discover -s tests -v",
+    "passed": 16,
+    "failed": 0
+  },
+  "linux_dependencies": "Pinned binary dependencies resolved and downloaded for CPython 3.12 manylinux x86-64",
+  "deployment_tested": false,
+  "docker_runtime_tested": false,
+  "windows_bridge_implemented": false,
+  "captured_account_sessions_included": false,
+  "private_server_keys_included": false,
+  "assets": [
+    {
+      "path": "assets/downloads/discord_mitm_proxy.dll",
+      "size": 211456,
+      "sha256": "d833df502a18bf342c5fc2753f55efdc58726c27a5d6c773a2b3f1d3fa3816a6"
+    },
+    {
+      "path": "assets/downloads/driver.sys",
+      "size": 117248,
+      "sha256": "067ccde73b555fdb4c9747d92e4c301fcdc71a3b465d20a956eb785d61ce76b1"
+    },
+    {
+      "path": "assets/downloads/storage_filter.sys",
+      "size": 57344,
+      "sha256": "850ffc925bb20d4e3480026da2488f65b7f85d035849adf405ebd8ae8a67e20e"
+    },
+    {
+      "path": "assets/payload.bin",
+      "size": 32302592,
+      "sha256": "af1955c328c1849ce276ea204b8e132e55b0d6175c287303871c27220f31b295"
+    }
+  ]
+}
